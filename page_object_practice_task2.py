@@ -22,7 +22,11 @@ class LoginPageAround:
     def click_sign_in_button(self):
         self.driver.find_element(*self.sign_in_button).click()
 
+    def wait_for_load_login_page(self):
+        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(self.email_field))
+
     def login(self, email, password):
+        self.wait_for_load_login_page()
         self.set_email(email)
         self.set_password(password)
         self.click_sign_in_button()
@@ -31,7 +35,7 @@ class LoginPageAround:
 # Clase para el encabezado
 class HeaderPageAround:
     # Crea un localizador para el elemento Correo electrónico en el encabezado
-    header_user = ...
+    header_user = (By.CLASS_NAME, "header__user")
 
     def __init__(self, driver):
         self.driver = driver
@@ -42,7 +46,7 @@ class HeaderPageAround:
 
     # Método para recuperar el texto del elemento en el encabezado
     def email_in_header(self):
-        ...
+        return self.driver.find_element(*self.header_user).text
 
 
 # Clase con la prueba automatizada
@@ -60,24 +64,24 @@ class TestAround:
         self.driver.get('https://around-v1.nm.tripleten-services.com/signin?lng=es')
 
         # Crea una clase de objeto de página para la página de inicio de sesión
-        ...
+        self.login_page = LoginPageAround(self.driver)
         # iniciar sesión
-        correo electrónico = "Introduce tu correo electrónico"
-        contraseña = "Introduce tu contraseña"
+        correo_electrónico = "ketzaypayola@gmail.com"
+        contraseña = "Mar241198"
         # Pasa estas variables al método.
-        ...
+        self.login_page.login(correo_electrónico, contraseña)
 
         # Crea un objeto para el encabezado
-        ...
+        self.header_page = HeaderPageAround(self.driver)
         # Espera a que se cargue el encabezado
-        ...
+        self.header_page.wait_for_load_header()
         # Recupera el texto de un elemento en el encabezado
-        email_from_header = ...
+        email_from_header = self.header_page.email_in_header()
 
         # Comprueba que el valor recuperado coincida con el correo electrónico
-        assert ...
+        assert email_from_header == correo_electrónico
 
     @classmethod
     def teardown_class(cls):
         # Cerrar el navegador
-        ...
+        cls.driver.quit()

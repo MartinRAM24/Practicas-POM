@@ -22,7 +22,11 @@ class LoginPageAround:
     def click_sign_in_button(self):
         self.driver.find_element(*self.sign_in_button).click()
 
+    def wait_for_load_login_page(self):
+        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(self.email_field))
+
     def login(self, email, password):
+        self.wait_for_load_login_page()
         self.set_email(email)
         self.set_password(password)
         self.click_sign_in_button()
@@ -31,7 +35,7 @@ class LoginPageAround:
 # Clase para la página principal
 class HomePageAround:
     # Crea un localizador para el campo Ocupación en el perfil de usuario
-    profile_description = ...
+    profile_description = (By.CLASS_NAME, 'profile__description')
 
     def __init__(self, driver):
         self.driver = driver
@@ -42,7 +46,7 @@ class HomePageAround:
 
     # Recupera el valor del campo Ocupación
     def get_description(self):
-        return ...
+        return self.driver.find_element(*self.profile_description).text
 
 
 class TestAround:
@@ -56,24 +60,24 @@ class TestAround:
 
     def test_get_description(self):
         # Abre la página de la aplicación de prueba
-        self.driver.get('https://around-v1.nm.tripleten-services.com/signin?lng=es')
+        self.driver.get('https://around-v1.nm.tripleten-services.com/')
 
         # Crea una clase de objeto de página para la página de inicio de sesión
-        ...
+        self.Login_page = LoginPageAround(self.driver)
         # iniciar sesión
-        ...
+        self.Login_page.login("ketzaypayola@gmail.com", "Mar241198")
 
         # Crea un objeto de página para la página principal
-        ...
+        self.Home_page = HomePageAround(self.driver)
         # Espera a que se cargue la página principal
-        ...
+        self.Home_page.wait_for_load_home_page()
         # Guarda el valor de Ocupación en la descripción
-        description = ...
+        description = self.Home_page.get_description()
 
         # Utiliza assert para comprobar que el valor actual de Ocupación coincida con el valor esperado
-        assert ...
+        assert description == 'Explorer'
 
     @classmethod
     def teardown_class(cls):
         # Cerrar el navegador
-        ...
+        cls.driver.quit()
