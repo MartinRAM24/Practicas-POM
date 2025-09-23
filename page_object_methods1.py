@@ -1,4 +1,8 @@
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.support import expected_conditions
+from selenium import webdriver
+
 
 
 class HomePageAround:
@@ -10,6 +14,7 @@ class HomePageAround:
     link_to_picture_field = (By.NAME, 'link')
     # El localizador del botón Guardar
     save_button = (By.XPATH, ".//form[@name='new-card']/button[text()='Guardar']")
+    place_list= (By.CLASS_NAME, "places__list")
 
     def __init__(self, driver):
         self.driver = driver
@@ -32,3 +37,30 @@ class HomePageAround:
         self.driver.find_element(*self.save_button).click()
 
     # El paso para agregar un nuevo lugar
+    def add_new_place(self):
+        self.click_add_new_place_button()
+        self.set_name()
+        self.set_link_to_picture_field()
+        self.click_save_button()
+
+    def wait_for_load_home_page(self):
+        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(self.place_list))
+
+class TestButton:
+    driver= None
+
+    @classmethod
+    def setup_class(cls):
+        cls.driver = webdriver.Chrome()
+        cls.driver.get('https://around-v1.nm.tripleten-services.com/signin?lng=es')
+        cls.home_page = HomePageAround(cls.driver)
+
+    def test_add_new_place(self):
+        self.home_page.wait_for_load_home_page()
+        self.home_page.add_new_place()
+
+
+
+    @classmethod
+    def teardown_class(cls):
+        cls.driver.quit()
